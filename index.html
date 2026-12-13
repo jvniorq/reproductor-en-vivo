@@ -1,0 +1,29 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gol Perú | En vivo</title>
+<style>body{background:#0a1018;color:#f5f8ff;font:16px system-ui;margin:5vh auto;width:min(94%,1050px)}video{width:100%;aspect-ratio:16/9;background:black;border-radius:10px}button{background:#6be6bb;color:#082117;border:0;border-radius:8px;padding:12px 20px;font:bold 16px system-ui;cursor:pointer}p{color:#bdd0e4}</style>
+<h2>Gol Perú · En vivo</h2><video controls playsinline muted></video>
+<p id="msg" role="status">Conectando…</p><button>Reintentar</button>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
+<script>
+const v=document.querySelector('video'),m=document.querySelector('p'),hosts=['edge3.candyshop.st','edge2.candyshop.st','candyshop.st'];
+let h,i,t;
+const params=new URLSearchParams(location.hash.slice(1)), expiry=Number(params.get('e')),sig=params.get('st');
+function start(n){
+clearTimeout(t);if(h)h.destroy();h=null;i=n;
+if(!sig||!expiry){m.textContent='Abre el enlace completo de la transmisión para ver el video.';return}
+if(Date.now()>=expiry*1000){m.textContent='El enlace temporal venció. Se necesita una URL nueva.';return}
+if(n>=hosts.length){m.textContent='No se pudo reproducir la señal en ninguno de los tres servidores.';return}
+const url='https://'+hosts[n]+'/live3/H84/index.m3u8?st='+encodeURIComponent(sig)+'&e='+expiry+'';
+m.textContent='Conectando al servidor '+(n+1)+' de 3…';
+t=setTimeout(()=>start(n+1),16000);
+if(window.Hls && Hls.isSupported()){
+h=new Hls();h.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal && i===n)start(n+1)});h.loadSource(url);h.attachMedia(v)
+}else if(v.canPlayType('application/vnd.apple.mpegurl'))v.src=url;
+else{clearTimeout(t);m.textContent='No se pudo cargar el reproductor HLS. Comprueba tu conexión y vuelve a abrir el archivo.'}
+}
+v.oncanplay=()=>{clearTimeout(t);if(v.paused)v.play().catch(()=>m.textContent='Pulsa ▶ para comenzar.')};
+v.onplaying=()=>{clearTimeout(t);m.textContent=v.muted?'En vivo · Activa el sonido en el control de volumen.':'En vivo'};
+v.onvolumechange=()=>{if(!v.paused)v.onplaying()};
+document.querySelector('button').onclick=()=>start(0);start(0)
+</script></html>
+
